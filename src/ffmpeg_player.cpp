@@ -72,7 +72,7 @@ FFmpegPlayer::~FFmpegPlayer() {
 
 void FFmpegPlayer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("load_file", "path"), &FFmpegPlayer::load_file);
-	ClassDB::bind_method(D_METHOD("play"), &FFmpegPlayer::play);
+	ClassDB::bind_method(D_METHOD("play", "loop"), &FFmpegPlayer::play);
 	ClassDB::bind_method(D_METHOD("stop"), &FFmpegPlayer::stop);
 	ClassDB::bind_method(D_METHOD("is_playing"), &FFmpegPlayer::is_playing);
 	ClassDB::bind_method(D_METHOD("set_debug_logging", "enabled"), &FFmpegPlayer::set_debug_logging);
@@ -112,6 +112,9 @@ void FFmpegPlayer::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_video_color_range"), &FFmpegPlayer::get_video_color_range);
 	ClassDB::bind_method(D_METHOD("get_video_color_transfer"), &FFmpegPlayer::get_video_color_transfer);
 	ClassDB::bind_method(D_METHOD("get_video_hdr_source_peak_nits"), &FFmpegPlayer::get_video_hdr_source_peak_nits);
+
+	// Only called if the video is not set to loop
+	ADD_SIGNAL(MethodInfo("playback_completed"));
 }
 
 void FFmpegPlayer::cleanup() {
@@ -617,7 +620,13 @@ void FFmpegPlayer::open_audio_stream() {
 	}
 }
 
-void FFmpegPlayer::play() {
+void FFmpegPlayer::play(bool loop) {
+	// Allow the video to loop instead of finished at the end?
+	allow_looping = loop;
+
+	// Reset the flag that triggers the end of playback signal
+	stopped_due_to_eof = false;
+
 	if (fmt_ctx && decoder_ctx) {
 		playing = true;
 		start_decode_thread();
@@ -966,6 +975,12 @@ float FFmpegPlayer::get_video_hdr_source_peak_nits() const {
 }
 
 void FFmpegPlayer::_process(double delta) {
+	if (stopped_due_to_eof) {
+		stopped_due_to_eof = false;
+		emit_signal("playback_completed");
+		return;
+	}
+
 	if (!playing) return;
 
 	const bool waiting_for_seek_frame = resync_playback_on_next_frame.load();
@@ -1435,7 +1450,7 @@ bool FFmpegPlayer::decode_next_frame(DecodedFrameData &out_frame) {
 		}
 
 		if (ret == AVERROR_EOF) {
-			if (decoder_draining) {
+			if (allow_looping && decoder_draining) {
 				const int64_t start_time = video_stream->start_time != AV_NOPTS_VALUE ? video_stream->start_time : 0;
 				const int seek_ret = av_seek_frame(fmt_ctx, video_stream_idx, start_time, AVSEEK_FLAG_BACKWARD);
 				if (seek_ret < 0) {
@@ -1453,6 +1468,7 @@ bool FFmpegPlayer::decode_next_frame(DecodedFrameData &out_frame) {
 			}
 			playing = false;
 			decode_thread_running = false;
+			stopped_due_to_eof = true;
 			return false;
 		}
 

@@ -342,7 +342,7 @@ func _on_play_button_pressed():
 		_stop_audio_output()
 	else:
 		_stop_audio_output()
-		player.play()
+		player.play(true)
 
 func _on_open_button_pressed():
 	if ios_document_picker:
@@ -384,7 +384,7 @@ func _on_audio_track_selected(index: int):
 	_create_audio_output()
 	_set_audio_prebuffer(SEEK_AUDIO_PREBUFFER_SECONDS)
 	if media_loaded:
-		player.play()
+		player.play(true)
 
 func _on_volume_changed(value: float):
 	_apply_audio_volume()
@@ -413,7 +413,7 @@ func _step_frame(direction: int):
 	player.stop()
 	_stop_audio_output()
 	player.seek(player.get_position() + frame_time * direction)
-	player.play()
+	player.play(true)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	if not was_playing:
@@ -436,7 +436,7 @@ func _on_slider_drag_ended(value_changed: bool):
 		_stop_audio_output()
 		_set_audio_prebuffer(SEEK_AUDIO_PREBUFFER_SECONDS)
 	if was_playing_before_drag:
-		player.play()
+		player.play(true)
 	else:
 		player.stop()
 
@@ -449,7 +449,7 @@ func _on_slider_value_changed(value: float):
 			player.seek(value)
 			_stop_audio_output()
 			_set_audio_prebuffer(SEEK_AUDIO_PREBUFFER_SECONDS)
-			player.play()
+			player.play(true)
 
 func _update_audio_output():
 	if audio_player == null or is_dragging or not player.is_playing():
@@ -523,7 +523,7 @@ func _load_media(path: String):
 	_create_audio_output()
 	_refresh_audio_track_options()
 	_update_stats_label()
-	player.play()
+	player.play(true)
 	if not player.is_playing():
 		media_loaded = false
 		status_label.text = "Failed to load: " + path.get_file()

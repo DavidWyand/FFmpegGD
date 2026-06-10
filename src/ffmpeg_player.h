@@ -161,6 +161,8 @@ private:
 	std::atomic<double> discard_audio_frames_before = -1.0;
 	std::atomic<bool> resync_playback_on_next_frame = false;
 	std::atomic<uint64_t> playback_generation = 0;
+	std::atomic<bool> allow_looping = false;
+	std::atomic<bool> stopped_due_to_eof = false;
 	double playback_time = 0.0;
 	double playback_speed = 1.0;
 	int audio_output_sample_rate = 48000;
@@ -253,7 +255,7 @@ public:
 	void _process(double delta) override;
 
 	void load_file(const String &p_path);
-	void play();
+	void play(bool loop);
 	void stop();
 	bool is_playing() const;
 	void set_debug_logging(bool enabled);
