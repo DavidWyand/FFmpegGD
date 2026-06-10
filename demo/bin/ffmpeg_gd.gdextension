@@ -18,3 +18,24 @@ android.x86_64.release = "./android/libffmpeg_gd.android.template_release.x86_64
 
 ios.debug = "./ios/libffmpeg_gd.ios.template_debug.xcframework"
 ios.release = "./ios/libffmpeg_gd.ios.template_release.xcframework"
+
+[dependencies]
+; Format: "path/to/thirdparty/dependency" : "target_subfolder_or_blank"
+windows.x86_64.single.debug = {
+    "./windows/avcodec-62.dll": "",
+    "./windows/avdevice-62.dll": "",
+    "./windows/avfilter-11.dll": "",
+    "./windows/avformat-62.dll": "",
+    "./windows/avutil-60.dll": "",
+    "./windows/swresample-6.dll": "",
+    "./windows/swscale-9.dll": ""
+}
+windows.x86_64.single.release = {
+    "./windows/avcodec-62.dll": "",
+    "./windows/avdevice-62.dll": "",
+    "./windows/avfilter-11.dll": "",
+    "./windows/avformat-62.dll": "",
+    "./windows/avutil-60.dll": "",
+    "./windows/swresample-6.dll": "",
+    "./windows/swscale-9.dll": ""
+}
